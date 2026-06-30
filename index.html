@@ -1,0 +1,111 @@
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>weather app</title>
+                    <link rel="stylesheet" href="style.css">
+                </head>
+                <body>
+                <div class="card">
+                    <div class="search">
+                        <input type="text" placeholder="Enter city" spellcheck="false">
+                        <button type="button" aria-label="Search"><img src="images/search.svg" alt="Search"></button>
+                    </div>
+
+                    <p class="message" aria-live="polite"></p>
+
+                    <div class="weather">
+                        <img src="https://openweathermap.org/img/wn/10d@4x.png" class="weather-icon" alt="Weather icon">
+                        <h1 class="temp">22ºC</h1>
+                        <h2 class="city">Kampala</h2>
+                        <p class="description">Clear sky</p>
+                        <div class="details">
+                            <div class="col">
+                                <img src="images/humidity.png" alt="Humidity icon">
+                                <div>
+                                    <p class="humidity">50%</p>
+                                    <p>Humidity</p>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <img src="images/wind.jpg" alt="Wind icon">
+                                <div>
+                                    <p class="wind">15 km/hr</p>
+                                    <p>Wind speed</p>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <img src="images/humidity.png" alt="Feels like icon">
+                                <div>
+                                    <p class="feels">24ºC</p>
+                                    <p>Feels like</p>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <img src="images/wind.jpg" alt="Pressure icon">
+                                <div>
+                                    <p class="pressure">1012 hPa</p>
+                                    <p>Pressure</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    <script>
+                        const apikey = "7a38f5aae1ea457930cef3e4ee6877f4";
+                        const apiurl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+                        const searchbox = document.querySelector(".search input");
+                        const searchbtn = document.querySelector(".search button");
+                        const messageText = document.querySelector(".message");
+                        const descriptionText = document.querySelector(".description");
+                        const iconEl = document.querySelector(".weather-icon");
+
+                        async function checkweather(city = "Kampala") {
+                            if (!city) {
+                                messageText.innerText = "Please enter a city name.";
+                                return;
+                            }
+
+                            searchbtn.disabled = true;
+                            messageText.innerText = "Loading weather...";
+
+                            try {
+                                const response = await fetch(`${apiurl}${city}&appid=${apikey}`);
+                                const data = await response.json();
+
+                                if (!response.ok) {
+                                    throw new Error(data.message || "Unable to fetch weather data.");
+                                }
+
+                                messageText.innerText = "";
+                                document.querySelector(".city").innerText = data.name;
+                                document.querySelector(".temp").innerText = Math.round(data.main.temp) + "ºC";
+                                document.querySelector(".humidity").innerText = data.main.humidity + "%";
+                                document.querySelector(".wind").innerText = data.wind.speed + " km/hr";
+                                document.querySelector(".feels").innerText = Math.round(data.main.feels_like) + "ºC";
+                                document.querySelector(".pressure").innerText = data.main.pressure + " hPa";
+                                descriptionText.innerText = data.weather[0].description;
+                                iconEl.src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@4x.png`;
+                                iconEl.alt = data.weather[0].description + " icon";
+                            } catch (error) {
+                                messageText.innerText = error.message;
+                            } finally {
+                                searchbtn.disabled = false;
+                            }
+                        }
+
+                        searchbtn.addEventListener("click", () => {
+                            checkweather(searchbox.value.trim());
+                        });
+
+                        searchbox.addEventListener("keydown", event => {
+                            if (event.key === "Enter") {
+                                checkweather(searchbox.value.trim());
+                            }
+                        });
+
+                        checkweather();
+                    </script>
+                </body>
+                </html>
